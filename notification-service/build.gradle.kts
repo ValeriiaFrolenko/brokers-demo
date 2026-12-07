@@ -20,6 +20,7 @@ repositories {
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-rabbitmq")
+    implementation("org.springframework.boot:spring-boot-starter-jackson")
     testImplementation("org.springframework.boot:spring-boot-starter-rabbitmq-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
