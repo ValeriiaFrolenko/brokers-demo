@@ -1,4 +1,4 @@
-package vfrolenko.notificationservice;
+package vfrolenko.stand.common;
 
 import java.math.BigDecimal;
 import java.time.Instant;

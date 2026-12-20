@@ -1,0 +1,36 @@
+plugins {
+    id("org.springframework.boot") version "4.2.0" apply false
+    id("io.spring.dependency-management") version "1.1.7" apply false
+}
+
+allprojects {
+    group = "vfrolenko"
+    version = "0.0.1-SNAPSHOT"
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    plugins.withType<JavaPlugin> {
+        extensions.configure<JavaPluginExtension> {
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(25)
+            }
+        }
+
+        // constructor binding of @ConfigurationProperties records needs parameter names
+        tasks.withType<JavaCompile> {
+            options.compilerArgs.add("-parameters")
+        }
+
+        dependencies {
+            "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
+        }
+
+        tasks.withType<Test> {
+            useJUnitPlatform()
+        }
+    }
+}

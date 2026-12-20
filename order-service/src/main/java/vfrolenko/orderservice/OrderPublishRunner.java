@@ -3,6 +3,7 @@ package vfrolenko.orderservice;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
+import vfrolenko.stand.common.OrderCreatedEvent;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -27,5 +28,6 @@ public class OrderPublishRunner implements ApplicationRunner {
                 new BigDecimal("9.99"),
                 Instant.now()
         ));
+        publisher.flush();
     }
 }

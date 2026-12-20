@@ -8,7 +8,11 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
+import vfrolenko.stand.common.OrderCreatedEvent;
+import vfrolenko.stand.common.StandProperties;
+import vfrolenko.stand.common.StandProperties.ConsumerSettings;
 
+import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
 
 @Component
@@ -18,30 +22,57 @@ public class OrderCreatedListener implements ApplicationRunner {
 
     private final Channel channel;
     private final JsonMapper jsonMapper;
+    private final String queue;
+    private final ConsumerSettings consumer;
 
-    public OrderCreatedListener(Channel channel, JsonMapper jsonMapper) {
+    // deliveries of one channel are dispatched one at a time, so these two fields need no extra synchronization
+    private int unacknowledged;
+    private long lastDeliveryTag;
+
+    public OrderCreatedListener(Channel channel, JsonMapper jsonMapper, StandProperties standProperties) {
         this.channel = channel;
         this.jsonMapper = jsonMapper;
+        this.queue = standProperties.rabbitmq().queue().name();
+        this.consumer = standProperties.rabbitmq().consumer();
     }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
+        boolean autoAck = consumer.autoAck();
+        if (!autoAck) {
+            channel.basicQos(consumer.prefetch().count(), consumer.prefetch().global());
+        }
+
         DeliverCallback onDeliver = (consumerTag, delivery) -> {
             long deliveryTag = delivery.getEnvelope().getDeliveryTag();
             try {
                 OrderCreatedEvent event = jsonMapper.readValue(delivery.getBody(), OrderCreatedEvent.class);
                 onOrderCreated(event);
-                channel.basicAck(deliveryTag, false);
             } catch (Exception e) {
                 log.error("Failed to process delivery {}", deliveryTag, e);
-                channel.basicNack(deliveryTag, false, false);
+                if (!autoAck) {
+                    channel.basicNack(deliveryTag, false, consumer.nackRequeue());
+                }
+                return;
+            }
+            if (!autoAck) {
+                acknowledge(deliveryTag);
             }
         };
 
-        channel.basicConsume(RabbitConfig.QUEUE, false, onDeliver, consumerTag -> {
+        channel.basicConsume(queue, autoAck, consumer.tag(), onDeliver, consumerTag -> {
         });
 
         new CountDownLatch(1).await();
+    }
+
+    private void acknowledge(long deliveryTag) throws IOException {
+        unacknowledged++;
+        lastDeliveryTag = deliveryTag;
+        if (unacknowledged >= consumer.ack().batchSize()) {
+            channel.basicAck(lastDeliveryTag, consumer.ack().multiple());
+            unacknowledged = 0;
+        }
     }
 
     private void onOrderCreated(OrderCreatedEvent event) {
