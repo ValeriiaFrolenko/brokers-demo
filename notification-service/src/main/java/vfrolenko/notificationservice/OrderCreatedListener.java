@@ -24,9 +24,15 @@ public class OrderCreatedListener implements SmartLifecycle {
     private final String queue;
     private final ConsumerSettings consumer;
 
-    // deliveries of one channel are dispatched one at a time, so these two fields need no extra synchronization
+    // deliveries of one channel are dispatched one at a time, so these fields need no extra synchronization
     private int unacknowledged;
     private long lastDeliveryTag;
+
+    // basic run metrics, same single-dispatch thread; intentionally minimal (no percentiles) for the stand
+    private long received;
+    private long totalLatencyMs;
+    private long minLatencyMs = Long.MAX_VALUE;
+    private long maxLatencyMs = Long.MIN_VALUE;
 
     private volatile String consumerTag;
     private volatile boolean running;
@@ -64,6 +70,7 @@ public class OrderCreatedListener implements SmartLifecycle {
         } catch (IOException e) {
             log.warn("Failed to cancel consumer {}", consumerTag, e);
         }
+        printMetrics();
     }
 
     @Override
@@ -73,10 +80,11 @@ public class OrderCreatedListener implements SmartLifecycle {
 
     private DeliverCallback onDeliver(boolean autoAck) {
         return (consumerTag, delivery) -> {
+            long receiveTimeMs = System.currentTimeMillis();
             long deliveryTag = delivery.getEnvelope().getDeliveryTag();
             try {
                 OrderCreatedEvent event = jsonMapper.readValue(delivery.getBody(), OrderCreatedEvent.class);
-                onOrderCreated(event);
+                onOrderCreated(event, receiveTimeMs);
             } catch (Exception e) {
                 log.error("Failed to process delivery {}", deliveryTag, e);
                 if (!autoAck) {
@@ -99,9 +107,30 @@ public class OrderCreatedListener implements SmartLifecycle {
         }
     }
 
-    private void onOrderCreated(OrderCreatedEvent event) {
+    private void onOrderCreated(OrderCreatedEvent event, long receiveTimeMs) {
+        recordLatency(receiveTimeMs - event.createdAt().toEpochMilli());
         log.info("Order created: id={}, customer={}, product={}, quantity={}, total={}",
                 event.orderId(), event.customerId(), event.product(),
                 event.quantity(), event.totalPrice());
+    }
+
+    /**
+     * Wall-clock latency: publish-time clock and consume-time clock may differ across hosts,
+     * so negative values can appear and are kept visible rather than hidden.
+     */
+    private void recordLatency(long latencyMs) {
+        received++;
+        totalLatencyMs += latencyMs;
+        minLatencyMs = Math.min(minLatencyMs, latencyMs);
+        maxLatencyMs = Math.max(maxLatencyMs, latencyMs);
+    }
+
+    private void printMetrics() {
+        if (received == 0) {
+            System.out.println("Consumed 0 messages");
+            return;
+        }
+        System.out.printf("Consumed %d messages, latency ms: avg=%.1f min=%d max=%d%n",
+                received, (double) totalLatencyMs / received, minLatencyMs, maxLatencyMs);
     }
 }

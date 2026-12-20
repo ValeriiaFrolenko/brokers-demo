@@ -10,6 +10,8 @@ public record OrderCreatedEvent(
         String product,
         int quantity,
         BigDecimal totalPrice,
-        Instant createdAt
+        Instant createdAt,
+        // filler to control relative message size ("x".repeat(n)); not part of a real contract
+        String payload
 ) {
 }
