@@ -4,8 +4,7 @@ import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.DeliverCallback;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 import vfrolenko.stand.common.OrderCreatedEvent;
@@ -13,10 +12,10 @@ import vfrolenko.stand.common.StandProperties;
 import vfrolenko.stand.common.StandProperties.ConsumerSettings;
 
 import java.io.IOException;
-import java.util.concurrent.CountDownLatch;
+import java.io.UncheckedIOException;
 
 @Component
-public class OrderCreatedListener implements ApplicationRunner {
+public class OrderCreatedListener implements SmartLifecycle {
 
     private static final Logger log = LoggerFactory.getLogger(OrderCreatedListener.class);
 
@@ -29,6 +28,9 @@ public class OrderCreatedListener implements ApplicationRunner {
     private int unacknowledged;
     private long lastDeliveryTag;
 
+    private volatile String consumerTag;
+    private volatile boolean running;
+
     public OrderCreatedListener(Channel channel, JsonMapper jsonMapper, StandProperties standProperties) {
         this.channel = channel;
         this.jsonMapper = jsonMapper;
@@ -37,13 +39,40 @@ public class OrderCreatedListener implements ApplicationRunner {
     }
 
     @Override
-    public void run(ApplicationArguments args) throws Exception {
+    public void start() {
         boolean autoAck = consumer.autoAck();
-        if (!autoAck) {
-            channel.basicQos(consumer.prefetch().count(), consumer.prefetch().global());
+        try {
+            if (!autoAck) {
+                channel.basicQos(consumer.prefetch().count(), consumer.prefetch().global());
+            }
+            consumerTag = channel.basicConsume(queue, autoAck, consumer.tag(), onDeliver(autoAck), tag -> {
+            });
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
+        running = true;
+    }
 
-        DeliverCallback onDeliver = (consumerTag, delivery) -> {
+    @Override
+    public void stop() {
+        if (!running) {
+            return;
+        }
+        running = false;
+        try {
+            channel.basicCancel(consumerTag);
+        } catch (IOException e) {
+            log.warn("Failed to cancel consumer {}", consumerTag, e);
+        }
+    }
+
+    @Override
+    public boolean isRunning() {
+        return running;
+    }
+
+    private DeliverCallback onDeliver(boolean autoAck) {
+        return (consumerTag, delivery) -> {
             long deliveryTag = delivery.getEnvelope().getDeliveryTag();
             try {
                 OrderCreatedEvent event = jsonMapper.readValue(delivery.getBody(), OrderCreatedEvent.class);
@@ -59,11 +88,6 @@ public class OrderCreatedListener implements ApplicationRunner {
                 acknowledge(deliveryTag);
             }
         };
-
-        channel.basicConsume(queue, autoAck, consumer.tag(), onDeliver, consumerTag -> {
-        });
-
-        new CountDownLatch(1).await();
     }
 
     private void acknowledge(long deliveryTag) throws IOException {

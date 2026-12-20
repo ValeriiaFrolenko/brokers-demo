@@ -1,5 +1,6 @@
 plugins {
     `java-library`
+    id("stand.java-conventions")
     id("io.spring.dependency-management")
 }
 
@@ -12,5 +13,5 @@ dependencyManagement {
 dependencies {
     api("org.springframework.boot:spring-boot-starter")
     api("org.springframework.boot:spring-boot-starter-jackson")
-    api("com.rabbitmq:amqp-client:5.38.0")
+    api(libs.amqp.client)
 }

@@ -3,3 +3,5 @@ spring:
     name: notification-service
   config:
     import: classpath:stand.yml
+  main:
+    keep-alive: true

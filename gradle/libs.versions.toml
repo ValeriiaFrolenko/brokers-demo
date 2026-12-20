@@ -1,0 +1,11 @@
+[versions]
+spring-boot = "4.2.0"
+dependency-management = "1.1.7"
+amqp-client = "5.38.0"
+
+[libraries]
+amqp-client = { module = "com.rabbitmq:amqp-client", version.ref = "amqp-client" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "dependency-management" }
