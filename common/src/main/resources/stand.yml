@@ -6,10 +6,10 @@
 # Fixed topology and client settings are defined in code, see StandTopology and RabbitConfig.
 stand:
   load:
-    count: 1
-    payload-size: 100
+    count: 50000
+    payload-size: 1024
     # messages per second, 0 means unlimited
-    rate: 0
+    rate: 5000
   rabbitmq:
     connection:
       host: localhost
@@ -23,19 +23,19 @@ stand:
     publisher:
       persistent: true
       confirms:
-        enabled: false
+        enabled: true
         # PER_MESSAGE | BATCH | ASYNC
-        mode: PER_MESSAGE
+        mode: ASYNC
         # used by BATCH
-        batch-size: 1
+        batch-size: 100
         # used by ASYNC
-        max-in-flight: 1
+        max-in-flight: 1000
     consumer:
       # when true, prefetch and ack settings are not used
       auto-ack: false
       prefetch:
         # 0 means unlimited, maximum 65535
-        count: 0
+        count: 300
       ack:
         # above 1 acknowledges with multiple=true; must not exceed a non-zero prefetch count
-        batch-size: 1
+        batch-size: 50
