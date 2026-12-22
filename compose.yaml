@@ -12,22 +12,22 @@ services:
       timeout: 10s
       retries: 12
 
-  notification-service:
+  consumer:
     build:
       context: .
       args:
-        MODULE: notification-service
+        MODULE: consumer
     environment:
       STAND_RABBITMQ_CONNECTION_HOST: rabbitmq
     depends_on:
       rabbitmq:
         condition: service_healthy
 
-  order-service:
+  producer:
     build:
       context: .
       args:
-        MODULE: order-service
+        MODULE: producer
     environment:
       STAND_RABBITMQ_CONNECTION_HOST: rabbitmq
     depends_on:

@@ -11,4 +11,4 @@ dependencyResolutionManagement {
     }
 }
 
-include("common", "order-service", "notification-service")
+include("common", "producer", "consumer")

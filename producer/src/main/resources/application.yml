@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: producer
+  config:
+    import: classpath:stand.yml

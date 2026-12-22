@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: consumer
+  config:
+    import: classpath:stand.yml
+  main:
+    keep-alive: true

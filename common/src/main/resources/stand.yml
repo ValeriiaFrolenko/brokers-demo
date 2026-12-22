@@ -3,38 +3,25 @@
 #   command line:         --stand.rabbitmq.consumer.prefetch.count=10
 #   environment variable: STAND_RABBITMQ_CONSUMER_PREFETCH_COUNT=10
 #
-# Values reproduce the previous hardcoded behaviour and the client defaults.
-# Deviations are marked with "NOTE".
+# Fixed topology and client settings are defined in code, see StandTopology and RabbitConfig.
 stand:
+  load:
+    count: 1
+    payload-size: 100
+    # messages per second, 0 means unlimited
+    rate: 0
   rabbitmq:
     connection:
       host: localhost
       port: 5672
       username: guest
       password: guest
-      virtual-host: /
-      heartbeat-seconds: 60
-      # NOTE: the client default is one thread per CPU core of the host; this value is fixed instead.
-      executor-threads: 1
-      recovery:
-        automatic: true
-        topology: true
-        network-interval-ms: 5000
-    exchange:
-      name: orders.exchange
-      type: direct
-      durable: true
     queue:
-      name: orders.created.queue
-      durable: true
-      auto-delete: false
       type: CLASSIC
-      # NOTE: not set before. Declared as x-single-active-consumer, cannot be changed on an existing queue.
+      # cannot be changed on an existing queue
       single-active-consumer: true
-    routing-key: orders.created
     publisher:
       persistent: true
-      mandatory: false
       confirms:
         enabled: false
         # PER_MESSAGE | BATCH | ASYNC
@@ -43,18 +30,12 @@ stand:
         batch-size: 1
         # used by ASYNC
         max-in-flight: 1
-        timeout-ms: 5000
     consumer:
-      # empty value lets the broker generate the tag
-      tag: ""
       # when true, prefetch and ack settings are not used
       auto-ack: false
       prefetch:
         # 0 means unlimited, maximum 65535
         count: 0
-        global: false
       ack:
-        # batch-size above 1 requires multiple: true
-        multiple: false
+        # above 1 acknowledges with multiple=true; must not exceed a non-zero prefetch count
         batch-size: 1
-      nack-requeue: false
