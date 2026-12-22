@@ -19,12 +19,12 @@ stand:
       # maximum size of one batch per partition, bytes
       batch-size: 16384
       # how long the producer waits for a batch to fill
-      linger-ms: 5
+      linger-ms: 0
     consumer:
       # consumers in one group; consumers above the partition count stay idle
       count: 1
       # commit offsets after this many processed records
-      commit-batch-size: 50
+      commit-batch-size: 500
       # the broker answers a fetch once it has this many bytes ...
       fetch-min-bytes: 1
       # ... or once this time has passed

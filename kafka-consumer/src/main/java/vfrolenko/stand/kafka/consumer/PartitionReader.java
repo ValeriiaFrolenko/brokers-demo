@@ -7,6 +7,8 @@ import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import vfrolenko.stand.kafka.common.KafkaStandTopology;
 import vfrolenko.stand.kafka.common.config.KafkaSettings;
 
@@ -23,13 +25,13 @@ import java.util.function.Consumer;
  */
 final class PartitionReader implements Runnable, ConsumerRebalanceListener {
 
+    private static final Logger log = LoggerFactory.getLogger(PartitionReader.class);
     private static final Duration POLL_TIMEOUT = Duration.ofMillis(100);
 
     private final KafkaConsumer<byte[], byte[]> consumer;
     private final int commitBatchSize;
     private final Consumer<byte[]> handler;
     private final BooleanSupplier running;
-    // next offset to read for every partition with processed but uncommitted records
     private final Map<TopicPartition, OffsetAndMetadata> uncommitted = new HashMap<>();
     private int uncommittedCount;
 
@@ -58,13 +60,13 @@ final class PartitionReader implements Runnable, ConsumerRebalanceListener {
                     markProcessed(record);
                 }
             }
-            commit();
+            commitAndWait();
         }
     }
 
     @Override
     public void onPartitionsRevoked(Collection<TopicPartition> partitions) {
-        commit();
+        commitAndWait();
     }
 
     @Override
@@ -76,15 +78,28 @@ final class PartitionReader implements Runnable, ConsumerRebalanceListener {
                 new OffsetAndMetadata(record.offset() + 1));
         uncommittedCount++;
         if (uncommittedCount >= commitBatchSize) {
-            commit();
+            commitWithoutWaiting();
         }
     }
 
-    private void commit() {
+    private void commitWithoutWaiting() {
+        consumer.commitAsync(new HashMap<>(uncommitted), (offsets, e) -> {
+            if (e != null) {
+                log.warn("Failed to commit offsets {}", offsets, e);
+            }
+        });
+        reset();
+    }
+
+    private void commitAndWait() {
         if (uncommittedCount > 0) {
             consumer.commitSync(uncommitted);
-            uncommitted.clear();
-            uncommittedCount = 0;
+            reset();
         }
+    }
+
+    private void reset() {
+        uncommitted.clear();
+        uncommittedCount = 0;
     }
 }
