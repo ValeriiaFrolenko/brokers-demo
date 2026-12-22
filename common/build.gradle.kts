@@ -13,5 +13,6 @@ dependencyManagement {
 dependencies {
     api("org.springframework.boot:spring-boot-starter")
     api("org.springframework.boot:spring-boot-starter-jackson")
+    api("org.springframework.boot:spring-boot-starter-validation")
     api(libs.amqp.client)
 }

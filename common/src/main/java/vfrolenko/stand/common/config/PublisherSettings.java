@@ -1,9 +1,9 @@
 package vfrolenko.stand.common.config;
 
-public record PublisherSettings(Boolean persistent, ConfirmSettings confirms) {
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
-    public PublisherSettings {
-        persistent = Required.value(persistent, "stand.rabbitmq.publisher.persistent");
-        confirms = Required.value(confirms, "stand.rabbitmq.publisher.confirms");
-    }
+public record PublisherSettings(
+        @NotNull Boolean persistent,
+        @NotNull @Valid ConfirmSettings confirms) {
 }

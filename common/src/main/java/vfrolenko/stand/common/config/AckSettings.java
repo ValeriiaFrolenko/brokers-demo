@@ -1,11 +1,7 @@
 package vfrolenko.stand.common.config;
 
-public record AckSettings(Integer batchSize) {
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
-    public AckSettings {
-        batchSize = Required.value(batchSize, "stand.rabbitmq.consumer.ack.batch-size");
-        if (batchSize < 1) {
-            throw new IllegalArgumentException("stand.rabbitmq.consumer.ack.batch-size must be at least 1");
-        }
-    }
+public record AckSettings(@NotNull @Positive Integer batchSize) {
 }

@@ -1,15 +1,11 @@
 package vfrolenko.stand.common.config;
 
-public record RabbitmqSettings(
-        ConnectionSettings connection,
-        QueueSettings queue,
-        PublisherSettings publisher,
-        ConsumerSettings consumer) {
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
-    public RabbitmqSettings {
-        connection = Required.value(connection, "stand.rabbitmq.connection");
-        queue = Required.value(queue, "stand.rabbitmq.queue");
-        publisher = Required.value(publisher, "stand.rabbitmq.publisher");
-        consumer = Required.value(consumer, "stand.rabbitmq.consumer");
-    }
+public record RabbitmqSettings(
+        @NotNull @Valid ConnectionSettings connection,
+        @NotNull @Valid QueueSettings queue,
+        @NotNull @Valid PublisherSettings publisher,
+        @NotNull @Valid ConsumerSettings consumer) {
 }

@@ -1,11 +1,8 @@
 package vfrolenko.stand.common.config;
 
-public record PrefetchSettings(Integer count) {
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 
-    public PrefetchSettings {
-        count = Required.value(count, "stand.rabbitmq.consumer.prefetch.count");
-        if (count < 0 || count > 65535) {
-            throw new IllegalArgumentException("stand.rabbitmq.consumer.prefetch.count must be between 0 and 65535");
-        }
-    }
+public record PrefetchSettings(@NotNull @Min(0) @Max(65535) Integer count) {
 }

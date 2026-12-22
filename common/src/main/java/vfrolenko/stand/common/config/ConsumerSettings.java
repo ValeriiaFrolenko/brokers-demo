@@ -1,14 +1,19 @@
 package vfrolenko.stand.common.config;
 
-public record ConsumerSettings(Boolean autoAck, PrefetchSettings prefetch, AckSettings ack) {
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotNull;
 
-    public ConsumerSettings {
-        autoAck = Required.value(autoAck, "stand.rabbitmq.consumer.auto-ack");
-        prefetch = Required.value(prefetch, "stand.rabbitmq.consumer.prefetch");
-        ack = Required.value(ack, "stand.rabbitmq.consumer.ack");
-        if (!autoAck && prefetch.count() > 0 && ack.batchSize() > prefetch.count()) {
-            throw new IllegalArgumentException(
-                    "stand.rabbitmq.consumer: ack.batch-size must not exceed a non-zero prefetch.count");
+public record ConsumerSettings(
+        @NotNull Boolean autoAck,
+        @NotNull @Valid PrefetchSettings prefetch,
+        @NotNull @Valid AckSettings ack) {
+
+    @AssertTrue(message = "ack.batch-size must not exceed a non-zero prefetch.count")
+    public boolean isAckBatchWithinPrefetch() {
+        if (autoAck == null || prefetch == null || prefetch.count() == null || ack == null || ack.batchSize() == null) {
+            return true;
         }
+        return autoAck || prefetch.count() == 0 || ack.batchSize() <= prefetch.count();
     }
 }
