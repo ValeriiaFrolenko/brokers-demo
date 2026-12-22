@@ -14,6 +14,7 @@ import vfrolenko.stand.common.rabbitmq.StandTopology;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.concurrent.CountDownLatch;
 
 @Component
 public class MessageConsumer implements SmartLifecycle {
@@ -25,6 +26,7 @@ public class MessageConsumer implements SmartLifecycle {
     private final ConsumerSettings settings;
     private final Acknowledger acknowledger;
     private final LatencyStats latency = new LatencyStats();
+    private final CountDownLatch expectedMessages;
 
     private volatile String consumerTag;
     private volatile boolean running;
@@ -34,6 +36,7 @@ public class MessageConsumer implements SmartLifecycle {
         this.jsonMapper = jsonMapper;
         this.settings = standProperties.rabbitmq().consumer();
         this.acknowledger = new Acknowledger(channel, settings.ack().batchSize());
+        this.expectedMessages = new CountDownLatch(standProperties.load().count());
     }
 
     @Override
@@ -50,6 +53,13 @@ public class MessageConsumer implements SmartLifecycle {
             throw new UncheckedIOException(e);
         }
         running = true;
+    }
+
+    /**
+     * Blocks until stand.load.count messages have been delivered and handled.
+     */
+    void awaitExpectedMessages() throws InterruptedException {
+        expectedMessages.await();
     }
 
     @Override
@@ -82,11 +92,13 @@ public class MessageConsumer implements SmartLifecycle {
             if (!settings.autoAck()) {
                 channel.basicNack(deliveryTag, false, false);
             }
+            expectedMessages.countDown();
             return;
         }
         if (!settings.autoAck()) {
             acknowledger.acknowledge(deliveryTag);
         }
+        expectedMessages.countDown();
     }
 
     private void process(byte[] body, long receiveTimeMs) {

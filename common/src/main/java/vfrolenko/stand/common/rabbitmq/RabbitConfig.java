@@ -65,7 +65,8 @@ public class RabbitConfig {
 
         channel.exchangeDeclare(StandTopology.EXCHANGE, BuiltinExchangeType.DIRECT, true);
         // exclusive is always false: the queue is shared by two applications, which use two separate connections
-        channel.queueDeclare(StandTopology.QUEUE, true, false, false, arguments);
+        // auto-delete: the broker removes the queue with its leftovers once the last consumer is gone
+        channel.queueDeclare(StandTopology.QUEUE, true, false, true, arguments);
         channel.queueBind(StandTopology.QUEUE, StandTopology.EXCHANGE, StandTopology.ROUTING_KEY);
     }
 }
