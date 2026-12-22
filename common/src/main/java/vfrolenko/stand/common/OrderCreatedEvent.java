@@ -10,6 +10,7 @@ public record OrderCreatedEvent(
         String product,
         int quantity,
         BigDecimal totalPrice,
-        Instant createdAt
+        Instant createdAt,
+        String payload
 ) {
 }
