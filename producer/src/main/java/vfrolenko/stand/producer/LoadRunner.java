@@ -14,14 +14,11 @@ import java.util.UUID;
 @Component
 public class LoadRunner implements ApplicationRunner {
 
-    private final ConsumerAwaiter consumerAwaiter;
     private final MessagePublisher publisher;
     private final JsonMapper jsonMapper;
     private final LoadSettings load;
 
-    public LoadRunner(ConsumerAwaiter consumerAwaiter, MessagePublisher publisher, JsonMapper jsonMapper,
-                      StandProperties properties) {
-        this.consumerAwaiter = consumerAwaiter;
+    public LoadRunner(MessagePublisher publisher, JsonMapper jsonMapper, StandProperties properties) {
         this.publisher = publisher;
         this.jsonMapper = jsonMapper;
         this.load = properties.load();
@@ -29,8 +26,6 @@ public class LoadRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        consumerAwaiter.awaitConsumer();
-
         String payload = "x".repeat(load.payloadSize());
         int bodyBytes = jsonMapper.writeValueAsBytes(newMessage(payload)).length;
 

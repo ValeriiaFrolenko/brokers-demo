@@ -5,6 +5,7 @@ spring:
     import: classpath:stand.yml
   main:
     banner-mode: "off"
+    keep-alive: true
 logging:
   level:
     root: warn
