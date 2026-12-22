@@ -3,3 +3,8 @@ spring:
     name: producer
   config:
     import: classpath:stand.yml
+  main:
+    banner-mode: "off"
+logging:
+  level:
+    root: warn

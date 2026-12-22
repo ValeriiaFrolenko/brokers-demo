@@ -4,4 +4,7 @@ spring:
   config:
     import: classpath:stand.yml
   main:
-    keep-alive: true
+    banner-mode: "off"
+logging:
+  level:
+    root: warn
