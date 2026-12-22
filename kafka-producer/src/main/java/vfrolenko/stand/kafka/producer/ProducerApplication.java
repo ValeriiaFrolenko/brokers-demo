@@ -1,0 +1,15 @@
+package vfrolenko.stand.kafka.producer;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Import;
+import vfrolenko.stand.kafka.common.KafkaConfig;
+
+@SpringBootApplication
+@Import(KafkaConfig.class)
+public class ProducerApplication {
+
+    public static void main(String[] args) {
+        System.exit(SpringApplication.exit(SpringApplication.run(ProducerApplication.class, args)));
+    }
+}

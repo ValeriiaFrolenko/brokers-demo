@@ -1,0 +1,51 @@
+name: rabbitmq-demo
+
+# An empty value is taken from the shell; if unset there, rabbit-stand.yml applies.
+x-stand-env: &stand-env
+  STAND_RABBITMQ_CONNECTION_HOST: rabbitmq
+  STAND_LOAD_COUNT:
+  STAND_LOAD_PAYLOADSIZE:
+  STAND_LOAD_RATE:
+  STAND_RABBITMQ_QUEUE_TYPE:
+  STAND_RABBITMQ_QUEUE_SINGLEACTIVECONSUMER:
+  STAND_RABBITMQ_PUBLISHER_PERSISTENT:
+  STAND_RABBITMQ_PUBLISHER_CONFIRMS_ENABLED:
+  STAND_RABBITMQ_PUBLISHER_CONFIRMS_MODE:
+  STAND_RABBITMQ_PUBLISHER_CONFIRMS_BATCHSIZE:
+  STAND_RABBITMQ_PUBLISHER_CONFIRMS_MAXINFLIGHT:
+  STAND_RABBITMQ_CONSUMER_AUTOACK:
+  STAND_RABBITMQ_CONSUMER_PREFETCH_COUNT:
+  STAND_RABBITMQ_CONSUMER_ACK_BATCHSIZE:
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.4.1-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+
+  consumer:
+    build:
+      context: .
+      args:
+        MODULE: rabbit-consumer
+    environment: *stand-env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  producer:
+    build:
+      context: .
+      args:
+        MODULE: rabbit-producer
+    environment: *stand-env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: "no"

@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: rabbit-consumer
+  config:
+    import: classpath:rabbit-stand.yml
+  main:
+    banner-mode: "off"
+logging:
+  level:
+    root: warn

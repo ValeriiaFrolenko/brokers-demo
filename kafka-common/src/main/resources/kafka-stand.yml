@@ -1,0 +1,31 @@
+# Kafka stand configuration, imported by both Kafka services through spring.config.import.
+# Any key can be overridden for a single run without editing this file:
+#   command line:         --stand.kafka.producer.linger-ms=0
+#   environment variable: STAND_KAFKA_PRODUCER_LINGERMS=0
+stand:
+  load:
+    count: 50000
+    payload-size: 1024
+    # messages per second, 0 means unlimited
+    rate: 5000
+  kafka:
+    bootstrap-servers: localhost:9092
+    topic:
+      # an existing topic keeps its partition count, see KafkaConfig
+      partitions: 1
+    producer:
+      # all | 1 | 0
+      acks: all
+      # maximum size of one batch per partition, bytes
+      batch-size: 16384
+      # how long the producer waits for a batch to fill
+      linger-ms: 5
+    consumer:
+      # consumers in one group; consumers above the partition count stay idle
+      count: 1
+      # commit offsets after this many processed records
+      commit-batch-size: 50
+      # the broker answers a fetch once it has this many bytes ...
+      fetch-min-bytes: 1
+      # ... or once this time has passed
+      fetch-max-wait-ms: 500

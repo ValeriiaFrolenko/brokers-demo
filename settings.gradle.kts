@@ -2,7 +2,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-rootProject.name = "rabbitmq-demo"
+rootProject.name = "brokers-demo"
 
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
@@ -11,4 +11,6 @@ dependencyResolutionManagement {
     }
 }
 
-include("common", "producer", "consumer")
+include("common")
+include("rabbit-common", "rabbit-producer", "rabbit-consumer")
+include("kafka-common", "kafka-producer", "kafka-consumer")
