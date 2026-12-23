@@ -4,7 +4,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Import;
-import vfrolenko.stand.kafka.common.KafkaConfig;
+import vfrolenko.stand.kafka.config.KafkaConfig;
 
 @SpringBootApplication
 @Import(KafkaConfig.class)

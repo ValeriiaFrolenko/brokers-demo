@@ -8,9 +8,9 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 import vfrolenko.stand.common.BenchmarkMessage;
-import vfrolenko.stand.rabbit.common.config.ConsumerSettings;
-import vfrolenko.stand.rabbit.common.config.RabbitStandProperties;
-import vfrolenko.stand.rabbit.common.RabbitStandTopology;
+import vfrolenko.stand.rabbit.config.config.ConsumerSettings;
+import vfrolenko.stand.rabbit.config.config.RabbitStandProperties;
+import vfrolenko.stand.rabbit.config.RabbitStandTopology;
 import vfrolenko.stand.common.stats.LatencyStats;
 
 import java.io.IOException;

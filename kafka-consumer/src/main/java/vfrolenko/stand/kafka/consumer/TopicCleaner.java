@@ -5,8 +5,8 @@ import org.apache.kafka.clients.admin.OffsetSpec;
 import org.apache.kafka.clients.admin.RecordsToDelete;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.stereotype.Component;
-import vfrolenko.stand.kafka.common.KafkaStandTopology;
-import vfrolenko.stand.kafka.common.config.KafkaStandProperties;
+import vfrolenko.stand.kafka.config.KafkaStandTopology;
+import vfrolenko.stand.kafka.config.config.KafkaStandProperties;
 
 import java.util.Map;
 import java.util.concurrent.ExecutionException;

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
 }
 
 include("common")
-include("rabbit-common", "rabbit-producer", "rabbit-consumer")
-include("kafka-common", "kafka-producer", "kafka-consumer")
+include("rabbit-config", "rabbit-producer", "rabbit-consumer")
+include("kafka-config", "kafka-producer", "kafka-consumer")

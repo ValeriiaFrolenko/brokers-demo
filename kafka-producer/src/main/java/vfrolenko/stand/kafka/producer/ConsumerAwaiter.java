@@ -4,8 +4,8 @@ import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.ConsumerGroupDescription;
 import org.apache.kafka.common.errors.GroupIdNotFoundException;
 import org.springframework.stereotype.Component;
-import vfrolenko.stand.kafka.common.KafkaStandTopology;
-import vfrolenko.stand.kafka.common.config.KafkaStandProperties;
+import vfrolenko.stand.kafka.config.KafkaStandTopology;
+import vfrolenko.stand.kafka.config.config.KafkaStandProperties;
 
 import java.time.Duration;
 import java.util.List;

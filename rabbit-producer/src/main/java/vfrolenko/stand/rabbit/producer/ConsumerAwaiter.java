@@ -2,7 +2,7 @@ package vfrolenko.stand.rabbit.producer;
 
 import com.rabbitmq.client.Channel;
 import org.springframework.stereotype.Component;
-import vfrolenko.stand.rabbit.common.RabbitStandTopology;
+import vfrolenko.stand.rabbit.config.RabbitStandTopology;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

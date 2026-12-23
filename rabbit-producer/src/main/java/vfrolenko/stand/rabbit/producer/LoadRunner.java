@@ -7,7 +7,7 @@ import tools.jackson.databind.json.JsonMapper;
 import vfrolenko.stand.common.BenchmarkMessage;
 import vfrolenko.stand.common.load.RateLimiter;
 import vfrolenko.stand.common.load.LoadSettings;
-import vfrolenko.stand.rabbit.common.config.RabbitStandProperties;
+import vfrolenko.stand.rabbit.config.config.RabbitStandProperties;
 
 import java.time.Instant;
 import java.util.UUID;

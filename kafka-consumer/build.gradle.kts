@@ -7,5 +7,5 @@ plugins {
 description = "kafka-consumer"
 
 dependencies {
-    implementation(project(":kafka-common"))
+    implementation(project(":kafka-config"))
 }

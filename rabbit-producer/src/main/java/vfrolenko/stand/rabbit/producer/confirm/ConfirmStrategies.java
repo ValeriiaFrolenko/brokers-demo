@@ -1,7 +1,7 @@
 package vfrolenko.stand.rabbit.producer.confirm;
 
 import com.rabbitmq.client.Channel;
-import vfrolenko.stand.rabbit.common.config.ConfirmSettings;
+import vfrolenko.stand.rabbit.config.config.ConfirmSettings;
 
 import java.io.IOException;
 

@@ -9,8 +9,8 @@ import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import vfrolenko.stand.kafka.common.KafkaStandTopology;
-import vfrolenko.stand.kafka.common.config.KafkaSettings;
+import vfrolenko.stand.kafka.config.KafkaStandTopology;
+import vfrolenko.stand.kafka.config.config.KafkaSettings;
 
 import java.time.Duration;
 import java.util.Collection;

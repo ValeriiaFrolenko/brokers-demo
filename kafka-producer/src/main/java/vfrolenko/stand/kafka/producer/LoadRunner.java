@@ -7,7 +7,7 @@ import tools.jackson.databind.json.JsonMapper;
 import vfrolenko.stand.common.BenchmarkMessage;
 import vfrolenko.stand.common.load.LoadSettings;
 import vfrolenko.stand.common.load.RateLimiter;
-import vfrolenko.stand.kafka.common.config.KafkaStandProperties;
+import vfrolenko.stand.kafka.config.config.KafkaStandProperties;
 
 import java.time.Instant;
 import java.util.UUID;

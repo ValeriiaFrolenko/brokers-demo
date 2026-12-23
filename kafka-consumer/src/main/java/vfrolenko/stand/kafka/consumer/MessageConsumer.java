@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 import vfrolenko.stand.common.BenchmarkMessage;
 import vfrolenko.stand.common.stats.LatencyStats;
-import vfrolenko.stand.kafka.common.config.KafkaStandProperties;
+import vfrolenko.stand.kafka.config.config.KafkaStandProperties;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -7,5 +7,5 @@ plugins {
 description = "rabbit-consumer"
 
 dependencies {
-    implementation(project(":rabbit-common"))
+    implementation(project(":rabbit-config"))
 }

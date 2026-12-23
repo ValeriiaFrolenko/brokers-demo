@@ -8,9 +8,9 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 import vfrolenko.stand.common.BenchmarkMessage;
-import vfrolenko.stand.kafka.common.KafkaStandTopology;
-import vfrolenko.stand.kafka.common.config.KafkaSettings;
-import vfrolenko.stand.kafka.common.config.KafkaStandProperties;
+import vfrolenko.stand.kafka.config.KafkaStandTopology;
+import vfrolenko.stand.kafka.config.config.KafkaSettings;
+import vfrolenko.stand.kafka.config.config.KafkaStandProperties;
 
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;

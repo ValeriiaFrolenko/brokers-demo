@@ -7,5 +7,5 @@ plugins {
 description = "kafka-producer"
 
 dependencies {
-    implementation(project(":kafka-common"))
+    implementation(project(":kafka-config"))
 }
