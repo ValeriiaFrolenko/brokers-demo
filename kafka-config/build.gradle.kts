@@ -12,5 +12,5 @@ dependencyManagement {
 
 dependencies {
     api(project(":common"))
-    api("org.apache.kafka:kafka-clients")
+    api(libs.kafka.clients)
 }
